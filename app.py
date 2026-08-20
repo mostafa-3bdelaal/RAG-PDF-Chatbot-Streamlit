@@ -12,7 +12,7 @@ from langchain_core.messages import HumanMessage
 from dotenv import load_dotenv
 import os
 
-load_dotenv(r"C:\2_ projects\NLP\PDF Question Using RAGs\GROQ_API_KEY.env") 
+load_dotenv(r"C:\2_ projects\NLP\PDF Question Using RAGs\.env") 
 
 st.set_page_config(page_title="PDF Question Answering", layout="wide")
 st.title("📄 PDF Question Answering with RAG")
@@ -22,7 +22,6 @@ pdf_file = st.file_uploader("Upload your PDF file", type="pdf")
     
 
 if pdf_file is not None:
-    # حفظ الملف مؤقتاً
     with open("temp.pdf", "wb") as f:
         f.write(pdf_file.read())
     
@@ -43,7 +42,7 @@ if pdf_file is not None:
     
     # Initialize LLM
     llm = ChatOpenAI(
-    model="llama-3.3-70b-versatile",
+    model="openai/gpt-oss-120b",
     openai_api_base="https://api.groq.com/openai/v1",
     openai_api_key=os.environ.get("GROQ_API_KEY"), 
     temperature=0.7,
