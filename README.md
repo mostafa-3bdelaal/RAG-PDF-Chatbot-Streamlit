@@ -1,42 +1,61 @@
-# 📄 PDF Question Answering with RAG
+# PDF Question Answering with RAG
 
-A **Retrieval-Augmented Generation (RAG)** application that allows users to upload a PDF file and ask questions about its content using **LangChain**, **Groq LLaMA**, and **Streamlit**.
+Upload a PDF and ask questions about it. Answers are generated only from the content of the uploaded document, so the model does not answer from its own knowledge.
 
----
+**Live demo:** https://mostafa-3bdelaal--rag-pdf-chatbot-app.streamlit.app
 
-## 🚀 Features
+## How it works
 
-- Upload any PDF file
-- Ask questions based only on the PDF content
-- Uses semantic search with vector embeddings
-- Powered by LLaMA 3 via Groq API
-- Simple and interactive Streamlit UI
+1. The PDF is uploaded and its text is extracted with PyPDF.
+2. The text is split into chunks of 500 characters with 100 characters of overlap.
+3. Each chunk is embedded with FastEmbed and stored in a Chroma vector store.
+4. The question is embedded and the most similar chunks are retrieved.
+5. A Groq-hosted LLM (`openai/gpt-oss-120b`) answers using only those chunks.
 
----
+## Tech stack
 
-## 🧠 How It Works (RAG Pipeline)
+- Streamlit for the interface
+- LangChain for the retrieval chain
+- FastEmbed for embeddings, Chroma as the vector store
+- Groq API for generation
 
-1. PDF is uploaded by the user
-2. Text is extracted from the PDF
-3. Text is split into chunks
-4. Chunks are converted into embeddings
-5. Embeddings are stored in a vector database (Chroma)
-6. User question retrieves relevant chunks
-7. LLM generates an answer based on retrieved context
+## Project structure
 
----
+```
+app.py            # the whole app: upload, indexing, retrieval chain, chat
+requirements.txt  # dependencies
+```
 
-## 🛠 Tech Stack
+## Run locally
 
-- Python
-- Streamlit
-- LangChain
-- Chroma Vector Database
-- FastEmbed Embeddings
-- Groq API (LLaMA 3)
-- PyPDF
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-## run code: python -m streamlit run "file path"
-## link streamlit: https://mostafa-3bdelaal--rag-pdf-chatbot-app.streamlit.app
+Create a `.env` file next to `app.py` with your Groq key:
 
+```
+GROQ_API_KEY=your_key_here
+```
 
+Get a key from https://console.groq.com/keys, then start the app:
+
+```bash
+streamlit run app.py
+```
+
+## Using it
+
+1. Upload a PDF in the sidebar area at the top of the page.
+2. Wait for "PDF uploaded successfully".
+3. Ask a question in the chat box. The answer appears with the source chunks it was built from.
+
+If the question is not covered by the document, the app replies "I don't know" instead of guessing.
+
+## Notes and limitations
+
+- One document at a time; the vector store is rebuilt for every upload, so large PDFs take a few seconds to index.
+- Answers are capped at 512 tokens.
+- The prompt is in English, so questions in other languages work best when phrased in English.
